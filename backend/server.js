@@ -1,4 +1,4 @@
-
+import authRoutes from "./src/routes/authRoute.js";
 import express from "express";
 import studentsRoutes from "./src/routes/studentRoute.js";
 import { logger } from "./src/middleware/logger.js";
@@ -20,6 +20,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/students", studentsRoutes);
+app.use("/api/auth", authRoutes);
 
 app.get("/api/about", (req, res) => {
   res.json({ project: "class", version: "v1.1.0" });
