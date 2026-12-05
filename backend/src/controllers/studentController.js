@@ -1,65 +1,97 @@
-import { students, generateId } from "../data/studentData.js";
 
-export function getStudents(req, res) {
-  const { course } = req.query;
+import {
+  getAllStudents,
+  getStudentById,
+  addStudent,
+  updateStudent,
+  deleteStudent
+} from "../../models/studentModel.js";
 
-  if (course) {
-    const filtered = students.find(
-      (s) => s.course.toLowerCase() === course.toLowerCase(),
-    );
-    return res.json(filtered);
+// Get all students
+export async function getStudents(req, res) {
+  try {
+    const students = await getAllStudents();
+
+    if (req.query.course) {
+      const filtered = students.filter(
+        (s) => s.course.toLowerCase() === req.query.course.toLowerCase()
+      );
+      return res.json(filtered);
+    }
+
+    res.json(students);
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
   }
-  res.json(students);
 }
 
-export function getStudentsById(req, res) {
-  const id = Number(req.params.id);
-  const student = students.find((s) => s.id === id);
+// Get student by ID
+export async function getStudentsById(req, res) {
+  try {
+    const student = await getStudentById(req.params.id);
 
-  if (!student) {
-    return res.status(404).json({ message: "Student not found" });
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    res.json(student);
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
   }
-
-  res.json(student);
 }
 
-export function createStudent(req, res) {
-  const { name, course } = req.body;
-  if (!name || !course) {
-    return res.status(400).json({ message: "Name and course are required" });
+// Create student
+export async function createStudent(req, res) {
+  try {
+    const { name, course } = req.body;
+
+    if (!name || !course) {
+      return res.status(400).json({
+        message: "Name and course are required"
+      });
+    }
+
+    const student = await addStudent(name, course);
+    res.status(201).json(student);
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
   }
-  const newStudent = { id: generateId(), name, course };
-  students.push(newStudent);
-  res.status(201).json(newStudent);
 }
 
-export function updateStudent(req,res) {
-  const id = Number(req.params.id);
-  const { name, course } = req.body;
+// Update student
+export async function updateStudentController(req, res) {
+  try {
+    const { name, course } = req.body;
 
-  const student = students.find((s) => s.id === id);
+    if (!name || !course) {
+      return res.status(400).json({
+        message: "Name and course are required"
+      });
+    }
 
-  if (!student) {
-    return res.status(404).json({ message: "Not found" });
+    const student = await updateStudent(req.params.id, name, course);
+
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    res.json(student);
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
   }
-
-  if (!name || !course) {
-    return res.status(400).json({ message: "invalid entriers" });
-  }
-
-  student.name = name;
-  student.course = course;
-
-  res.json(student);
 }
 
-export function deleteStudents(req,res) {
-  const id = Number(req.params.id);
-  const index = students.findIndex((s) => s.id === id);
+// Delete student
+export async function deleteStudents(req, res) {
+  try {
+    const student = await deleteStudent(req.params.id);
 
-  if (index === -1) {
-    return res.status(404).json({ message: "Student not found" });
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    res.json({ message: "Student deleted", student });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
   }
-  const removed = students.splice(index, 1)[0];
-  res.json({ message: "Student deleted", student: removed });
 }
